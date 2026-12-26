@@ -725,7 +725,7 @@ class MainActivity : Activity() {
 
         // The build too, so a tester can tell which one is installed (a test build says -rcN).
         val version = versionName()
-        val link = "github.com/channelramble/multiAPPaudio"
+        val link = "github.com/TomEdwardBell/app-volume"
         column.addView(text(if (version != null) "Version $version · $link" else link, 13f, secondary = true).apply {
             setPadding(0, dp(16), 0, 0)
             minHeight = dp(TOUCH_DP) // the space goes below the line, which stays where it was
