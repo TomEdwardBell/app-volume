@@ -59,7 +59,7 @@ class Config(private val prefs: SharedPreferences) {
     fun setLevel(pkg: String, percent: Int): Boolean =
         saveLevel(pkg, Levels.set(savedVolumes[pkg] ?: 0f, percent, maxPercent))
 
-    /** One - / + tap (panel or notification) of [volumeStep]. Returns whether the level changed. */
+    /** One - / + tap in the notification, of [volumeStep]. Returns whether the level changed. */
     fun stepLevel(pkg: String, up: Boolean): Boolean =
         saveLevel(pkg, Levels.step(savedVolumes[pkg] ?: 0f, up, maxPercent, volumeStep))
 
@@ -89,7 +89,7 @@ class Config(private val prefs: SharedPreferences) {
     /** Top of the App volume controls: 100%, or 200% with boost on. */
     val maxPercent: Int get() = if (allowBoost) AppVolumes.MAX_PERCENT else 100
 
-    /** How much each tap on the - / + buttons (notification and panel) changes an app's level, in percent. */
+    /** How much each tap on the - / + buttons (notification) changes an app's level, in percent. */
     var volumeStep: Int
         get() = prefs.getInt(KEY_VOLUME_STEP, DEFAULT_VOLUME_STEP).takeIf { it in VOLUME_STEPS } ?: DEFAULT_VOLUME_STEP
         set(v) = prefs.edit().putInt(KEY_VOLUME_STEP, v).apply()

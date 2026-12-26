@@ -140,14 +140,6 @@ object Expressive {
         }
 
         companion object {
-            /** Blurs everything behind [window] by [radiusPx] (0 turns it off). */
-            fun behind(window: Window, radiusPx: Int) {
-                if (Build.VERSION.SDK_INT < 31) return
-                if (radiusPx > 0) window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                else window.clearFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-                window.attributes = window.attributes.also { it.blurBehindRadius = radiusPx }
-            }
-
             /** Blurs what shows through [window]'s own (translucent) background. */
             fun background(window: Window, radiusPx: Int) {
                 if (Build.VERSION.SDK_INT >= 31) window.setBackgroundBlurRadius(radiusPx)

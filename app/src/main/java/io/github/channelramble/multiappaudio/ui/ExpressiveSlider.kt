@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.TypedValue
 import android.os.SystemClock
@@ -22,7 +23,8 @@ import kotlin.math.roundToInt
 
 /**
  * The Material 3 Expressive slider: a thick rounded track split by a slim bar handle, with a gap
- * either side of it and a stop dot at the end of the inactive part. The handle thins while it's
+ * either side of it, sized and coloured as in Android's own sound pop-up, with an [icon] inside its
+ * far end. The handle thins while it's
  * held. Tap anywhere to jump there; drag sideways to slide (a vertical drag is left to the list
  * around it). [detent], when set, is marked on the track and holds the value briefly as you pass
  * it. Under the finger it has a grain as it moves, a notch at the detent and a stop at each end
@@ -57,6 +59,16 @@ class ExpressiveSlider(context: Context, private val palette: Palette) : View(co
             invalidate()
         }
 
+    /** Drawn inside the track's far end, given its colour for the part of the track it is on. */
+    var icon: Drawable? = null
+        set(v) {
+            field = v
+            invalidate()
+        }
+
+    /** A tap on the [icon]; without it, a tap there sets the value like anywhere else. */
+    var onIconTap: (() -> Unit)? = null
+
     /** How much one accessibility or arrow-key step moves the value. */
     var step: Int = 1
 
@@ -70,20 +82,23 @@ class ExpressiveSlider(context: Context, private val palette: Palette) : View(co
             stateDescription = v(value)
         }
 
-    private val trackHeight = dp(16f)
+    private val trackHeight = dp(40f)
     private val handleWidth = dp(4f)
     private val handleWidthPressed = dp(2f)
-    private val handleHeight = dp(44f)
+    private val handleHeight = dp(52f)
     private val gap = dp(6f)
     private val innerRadius = dp(2f)
     private val dotRadius = dp(2f)
+    private val outerRadius = dp(12f)
+    private val iconSize = dp(24f)
+    private val iconInset = dp(8f)
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
 
     private val activePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.primary }
-    private val inactivePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.secondaryContainer }
+    private val inactivePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.surfaceContainerHigh }
     private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.primary }
     private val dotOnInactive = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.primary }
-    private val dotOnActive = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.onPrimary }
+    private val dotOnActive = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = palette.surfaceContainerHigh }
     private val path = Path()
     private val rect = RectF()
     private val radii = FloatArray(8)
@@ -115,7 +130,7 @@ class ExpressiveSlider(context: Context, private val palette: Palette) : View(co
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val desiredHeight = max(minimumHeight, (handleHeight + dp(4f)).toInt()) + paddingTop + paddingBottom
+        val desiredHeight = max(minimumHeight, handleHeight.toInt()) + paddingTop + paddingBottom
         setMeasuredDimension(
             getDefaultSize(suggestedMinimumWidth, widthMeasureSpec),
             resolveSize(desiredHeight, heightMeasureSpec),
@@ -132,12 +147,12 @@ class ExpressiveSlider(context: Context, private val palette: Palette) : View(co
         val cy = height / 2f
         val top = cy - trackHeight / 2
         val bottom = cy + trackHeight / 2
-        val outer = trackHeight / 2
+        val outer = outerRadius
         val x = xFor(value)
         // The track runs from its start edge, the right one right to left (see SliderTrack).
         val rtl = isRtl
-        val startX = (if (rtl) width - paddingRight else paddingLeft).toFloat()
-        val endX = (if (rtl) paddingLeft else width - paddingRight).toFloat()
+        val startX = if (rtl) right else left
+        val endX = if (rtl) left else right
         val toEnd = if (rtl) -1f else 1f
         val clear = currentHandleWidth / 2 + gap
 
@@ -145,14 +160,13 @@ class ExpressiveSlider(context: Context, private val palette: Palette) : View(co
         val activeEnd = x - toEnd * clear
         val activeLength = (activeEnd - startX) * toEnd
         if (activeLength > 1f) {
-            drawSegment(canvas, startX, activeEnd, top, bottom, outer, min(innerRadius, activeLength / 2), activePaint)
+            drawSegment(canvas, startX, activeEnd, top, bottom, min(outer, activeLength / 2), min(innerRadius, activeLength / 2), activePaint)
         }
-        // Inactive part, and the stop dot at its far end.
+        // Inactive part, up to the far end.
         val inactiveStart = x + toEnd * clear
         val inactiveLength = (endX - inactiveStart) * toEnd
         if (inactiveLength > 1f) {
-            drawSegment(canvas, inactiveStart, endX, top, bottom, min(innerRadius, inactiveLength / 2), outer, inactivePaint)
-            if (value < max) canvas.drawCircle(endX - toEnd * outer, cy, dotRadius, dotOnInactive)
+            drawSegment(canvas, inactiveStart, endX, top, bottom, min(innerRadius, inactiveLength / 2), min(outer, inactiveLength / 2), inactivePaint)
         }
         // The detent mark (100% when boost is on), unless the handle is on it.
         detent?.let { d ->
@@ -161,6 +175,15 @@ class ExpressiveSlider(context: Context, private val palette: Palette) : View(co
                 val paint = if (d < value) dotOnActive else dotOnInactive
                 if (abs(dx - x) > gap + currentHandleWidth) canvas.drawCircle(dx, cy, dotRadius, paint)
             }
+        }
+        icon?.let {
+            // At the far end, or before the handle once there is no room left past it.
+            val past = inactiveLength >= iconSize + iconInset * 2
+            val iconX = (if (past) endX else activeEnd) - toEnd * (iconInset + iconSize / 2)
+            it.setTint(if (past) palette.primary else palette.surfaceContainerHigh)
+            val half = it.intrinsicWidth.takeIf { w -> w > 0 }?.div(2) ?: (iconSize / 2).toInt()
+            it.setBounds(iconX.toInt() - half, cy.toInt() - half, iconX.toInt() + half, cy.toInt() + half)
+            it.draw(canvas)
         }
         // Handle.
         rect.set(x - currentHandleWidth / 2, cy - handleHeight / 2, x + currentHandleWidth / 2, cy + handleHeight / 2)
@@ -206,6 +229,10 @@ class ExpressiveSlider(context: Context, private val palette: Palette) : View(co
                 if (dragging) {
                     stopDrag()
                 } else if (abs(event.x - downX) <= touchSlop && abs(event.y - downY) <= touchSlop) {
+                    if (onIconTap != null && onIcon(event.x)) {
+                        onIconTap?.invoke()
+                        return true
+                    }
                     // A tap jumps there.
                     listener?.onStartTracking()
                     setFromX(event.x, tap = true)
@@ -217,6 +244,8 @@ class ExpressiveSlider(context: Context, private val palette: Palette) : View(co
         }
         return true
     }
+
+    private fun onIcon(x: Float) = (if (isRtl) x - left else right - x) <= iconSize + iconInset * 2
 
     override fun performClick(): Boolean {
         super.performClick()

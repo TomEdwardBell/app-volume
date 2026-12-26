@@ -39,7 +39,7 @@ class MixerTileService : TileService() {
      */
     private fun openPanel() {
         try {
-            showDialog(MixerDialog(ContextThemeWrapper(this, R.style.Theme_MultiAppAudio_Mixer), ::launch))
+            showDialog(MixerDialog(ContextThemeWrapper(this, R.style.Theme_MultiAppAudio_Mixer)))
         } catch (t: Throwable) {
             AudioControlService.log.add("tile", "couldn't show the panel as a dialog (${EventLog.brief(t)}): opening it as a screen")
             launch(Intent(this, MixerActivity::class.java))
@@ -47,9 +47,8 @@ class MixerTileService : TileService() {
     }
 
     /**
-     * Opens a screen the way a tile may: through the tile, which closes the shade. The panel's
-     * dialog calls this too, maybe after Android has let go of this service; if the tile can't do
-     * it any more, the app tries by itself, which Android allows while its dialog is showing.
+     * Opens a screen the way a tile may: through the tile, which closes the shade. If the tile
+     * can't do it, the app tries by itself.
      */
     private fun launch(intent: Intent) {
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

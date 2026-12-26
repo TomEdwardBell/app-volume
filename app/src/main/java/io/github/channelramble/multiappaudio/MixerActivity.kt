@@ -1,7 +1,6 @@
 package io.github.channelramble.multiappaudio
 
 import android.app.Activity
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.window.OnBackInvokedDispatcher
@@ -29,19 +28,12 @@ class MixerActivity : Activity() {
         }
         panel = MixerPanel(this, window, object : MixerPanel.Host {
             override fun dismiss() = finish()
-
-            override fun startActivity(intent: Intent) = this@MixerActivity.startActivity(intent)
         })
         setContentView(panel.view)
         panel.attached()
         if (Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT) { panel.close() }
         }
-    }
-
-    override fun onStart() {
-        super.onStart()
-        panel.start()
     }
 
     override fun onResume() {
@@ -56,7 +48,6 @@ class MixerActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
-        panel.stop()
         // A panel left behind (Home, screen off) would come back stale; start fresh next time.
         if (!isChangingConfigurations && !isFinishing) finish()
     }

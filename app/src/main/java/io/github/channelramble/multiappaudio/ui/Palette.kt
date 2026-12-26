@@ -24,6 +24,7 @@ class Palette(context: Context) {
     val tertiaryContainer: Int
     val onTertiaryContainer: Int
     val surface: Int
+    val surfaceBright: Int
     val surfaceContainerLow: Int
     val surfaceContainer: Int
     val surfaceContainerHigh: Int
@@ -54,6 +55,7 @@ class Palette(context: Context) {
             tertiaryContainer = role(android.R.color.system_tertiary_container_light, android.R.color.system_tertiary_container_dark)
             onTertiaryContainer = role(android.R.color.system_on_tertiary_container_light, android.R.color.system_on_tertiary_container_dark)
             surface = role(android.R.color.system_surface_light, android.R.color.system_surface_dark)
+            surfaceBright = role(android.R.color.system_surface_bright_light, android.R.color.system_surface_bright_dark)
             surfaceContainerLow = role(android.R.color.system_surface_container_low_light, android.R.color.system_surface_container_low_dark)
             surfaceContainer = role(android.R.color.system_surface_container_light, android.R.color.system_surface_container_dark)
             surfaceContainerHigh = role(android.R.color.system_surface_container_high_light, android.R.color.system_surface_container_high_dark)
@@ -82,6 +84,7 @@ class Palette(context: Context) {
                 tertiaryContainer = c(android.R.color.system_accent3_700)
                 onTertiaryContainer = c(android.R.color.system_accent3_100)
                 surface = mix(n1000, n900, 0.6f) // tone 6
+                surfaceBright = mix(n800, n700, 0.4f) // 24
                 surfaceContainerLow = n900 // 10
                 surfaceContainer = mix(n900, n800, 0.2f) // 12
                 surfaceContainerHigh = mix(n900, n800, 0.7f) // 17
@@ -102,6 +105,7 @@ class Palette(context: Context) {
                 tertiaryContainer = c(android.R.color.system_accent3_100)
                 onTertiaryContainer = c(android.R.color.system_accent3_900)
                 surface = mix(n10, n50, 0.25f) // tone 98
+                surfaceBright = surface
                 surfaceContainerLow = mix(n10, n50, 0.75f) // 96
                 surfaceContainer = mix(n50, n100, 0.2f) // 94
                 surfaceContainerHigh = mix(n50, n100, 0.6f) // 92

@@ -35,11 +35,9 @@ import android.view.WindowManager
  * a swipe from the navigation strip that Android takes for itself (on the home screen the home
  * gesture goes nowhere, so Android tells nobody), another window taking the focus (the shade
  * pulled down), the screen turning off, or the screen being folded, turned or re-themed (the
- * panel is built for one layout). [launch] opens another screen; from a tile that has to go
- * through the tile itself.
+ * panel is built for one layout).
  */
-class MixerDialog(context: Context, private val launch: (Intent) -> Unit) :
-    Dialog(context, R.style.Theme_MultiAppAudio_Mixer) {
+class MixerDialog(context: Context) : Dialog(context, R.style.Theme_MultiAppAudio_Mixer) {
 
     private lateinit var panel: MixerPanel
     private var hasFocusNow = false
@@ -86,8 +84,6 @@ class MixerDialog(context: Context, private val launch: (Intent) -> Unit) :
         }
         panel = MixerPanel(context, window, object : MixerPanel.Host {
             override fun dismiss() = this@MixerDialog.dismiss()
-
-            override fun startActivity(intent: Intent) = launch(intent)
         })
         setContentView(panel.view)
         panel.attached()
@@ -97,7 +93,6 @@ class MixerDialog(context: Context, private val launch: (Intent) -> Unit) :
         super.onStart()
         if (!::panel.isInitialized) return
         shownAt = SystemClock.elapsedRealtime()
-        panel.start()
         panel.resume()
         context.registerReceiver(
             leaving,
@@ -118,7 +113,6 @@ class MixerDialog(context: Context, private val launch: (Intent) -> Unit) :
         context.applicationContext.unregisterComponentCallbacks(reshaped)
         if (::panel.isInitialized) {
             panel.pause()
-            panel.stop()
         }
         super.onStop()
     }
