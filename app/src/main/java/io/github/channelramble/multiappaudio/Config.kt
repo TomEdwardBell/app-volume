@@ -94,9 +94,9 @@ class Config(private val prefs: SharedPreferences) {
         get() = prefs.getInt(KEY_VOLUME_STEP, DEFAULT_VOLUME_STEP).takeIf { it in VOLUME_STEPS } ?: DEFAULT_VOLUME_STEP
         set(v) = prefs.edit().putInt(KEY_VOLUME_STEP, v).apply()
 
-    /** Where the App volume panel opens: dropping down from the top (default) or up from the bottom. */
+    /** Where the App volume panel opens: up from the bottom (default) or dropping down from the top. */
     var panelAtTop: Boolean
-        get() = prefs.getBoolean(KEY_PANEL_AT_TOP, true)
+        get() = prefs.getBoolean(KEY_PANEL_AT_TOP, false)
         set(v) = prefs.edit().putBoolean(KEY_PANEL_AT_TOP, v).apply()
 
     /**

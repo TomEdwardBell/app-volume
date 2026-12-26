@@ -134,13 +134,13 @@ class ConfigTest {
     }
 
     @Test
-    fun thePanelOpensFromTheTopUnlessTheUserChoseTheBottom() {
-        // A fresh install, and anyone who never chose: the top, next to the shade it's opened from.
-        assertTrue(config.panelAtTop)
-        config.panelAtTop = false
-        assertFalse(reopened().panelAtTop)
+    fun thePanelOpensFromTheBottomUnlessTheUserChoseTheTop() {
+        // A fresh install, and anyone who never chose: the bottom, like Android's own sound pop-up.
+        assertFalse(config.panelAtTop)
         config.panelAtTop = true
         assertTrue(reopened().panelAtTop)
+        config.panelAtTop = false
+        assertFalse(reopened().panelAtTop)
     }
 
     @Test
