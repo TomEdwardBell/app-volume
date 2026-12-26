@@ -1,19 +1,23 @@
-**Set each app's volume, 0-100%, right from the notification shade.** Multi-App Audio also lets
+**Set each app's volume, 0-100%, right from the volume buttons.** Multi-App Audio also lets
 several apps play at the same time and stops Android Auto from pausing YouTube. For Pixels and
 other phones running stock Android 12 or newer. No root: a one-time setup over ADB unlocks it.
 
 <!-- Test builds only: release-notes.sh leaves this part out of a full release, down to its end mark. -->
 ### What to try in this test build
 
-- **Reset when an app closes** (new, off until you turn it on in the App volume card): turn an
-  app down, close it for good (swipe it away and wait a few seconds, or Force stop), and its
-  level should be back at 100% the next time it plays. An app that is only paused must keep its
-  level. Turning the switch on should at once reset apps that aren't running.
-- **Choose apps** under that switch: an app you untick keeps its level when it closes.
-- **Reset all to 100%** is now a proper button in the App volume card, shown while any app has
-  a level.
-- **Touch feedback and the longer slider** from the earlier test builds are unchanged.
+- **Volume buttons**: the side panel in portrait and landscape, with two or more apps playing.
+- **Hold the bottom button** for Android's own sound pop-up.
 <!-- End of the test-build part. -->
+
+### New in 0.7.0
+
+- **Volume buttons.** They open a side panel that looks like Android's own, with a bar for each
+  playing app and bars for calls, ringtone, notifications and alarms. Turn it on in Settings >
+  Accessibility > App volume.
+- **A calmer slider panel**, sized and coloured like Android's sound pop-up. It opens from the bottom
+  unless you choose the top. Its - / + buttons are gone; the notification still has them.
+
+Versions up to 0.6.2 are [channelramble/multiAPPaudio](https://github.com/channelramble/multiAPPaudio).
 
 ### New in 0.6.2
 
@@ -137,7 +141,7 @@ With USB debugging on and the phone plugged in, run these once:
 
 ```sh
 # Download and install this version
-curl -LO https://github.com/channelramble/multiAPPaudio/releases/download/{{TAG}}/MultiAppAudio.apk
+curl -LO https://github.com/TomEdwardBell/app-volume/releases/download/{{TAG}}/MultiAppAudio.apk
 adb install -r MultiAppAudio.apk
 
 # One-time setup for the app
@@ -160,7 +164,7 @@ After the reboot, pull down the notification shade and start something playing. 
 v0.2.0 or later? Just install the new APK; the setup carries over.
 
 What each line does, first-time ADB setup, and uninstalling are in the
-[README](https://github.com/channelramble/multiAPPaudio/blob/{{TAG}}/README.md) for this version.
+[README](https://github.com/TomEdwardBell/app-volume/blob/{{TAG}}/README.md) for this version.
 0.6.0 was tested on a Motorola razr fold 2026 (Android 16), including in a car over wired Android
 Auto, and on a Pixel 10 Pro Fold (Android 17); earlier versions also on the Android 14 and 17
 emulators. If something doesn't behave, use **Diagnostics > Copy report** in the app and open an

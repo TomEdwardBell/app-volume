@@ -1,16 +1,23 @@
 # Multi-App Audio
 
-**An Android app that sets each app's volume, from 0 to 100%, right from the notification shade.**
+> A fork of [channelramble/multiAPPaudio](https://github.com/channelramble/multiAPPaudio)
+> 0.6.2, which does the hard part: the per-app volume itself. This version adds a side panel for the
+> volume buttons and restyles the slider panel. The original has no licence, so there
+> are **no APK downloads here for now**: see [NOTICE.md](NOTICE.md).
+
+**An Android app that sets each app's volume, from 0 to 100%, right from the volume buttons.**
 It also lets several apps play at the same time and stops Android Auto from pausing YouTube. For
 Pixels and other phones running stock Android 12 or newer. No root: a one-time setup over ADB
 unlocks it, and from then on everything happens in the app.
 
 ## Features
 
+* **On the volume buttons.** They open a panel that looks like Android's own, with a bar for each
+  app that's playing one tap away, and bars for calls, ringtone, notifications and alarms.
 * **Per-app volume.** Turn YouTube down to 40% while Spotify stays at 100%. Pull down the
   notification shade and the **App volume** notification lists what's playing right now:
   * expand it for **- / +** buttons (1% per tap, or 2, 5, 10, 20 or 25%),
-  * tap it for **sliders** that open over whatever app you're using, with - / + beside each,
+  * tap it for **sliders** that open over whatever app you're using,
   * or use the **App volume Quick Settings tile**.
 
   Each app's level is remembered and applies whenever it plays. Need more than 100%? Turn on
@@ -32,9 +39,8 @@ You need a computer with `adb` and your phone with USB debugging on
 ([first-time ADB setup](#first-time-adb-setup)). Plug the phone in and run these once:
 
 ```sh
-# Download and install the app
-curl -LO https://github.com/channelramble/multiAPPaudio/releases/latest/download/MultiAppAudio.apk
-adb install -r MultiAppAudio.apk
+# Install the app, built and signed as described under Building from source
+adb install -r app/build/outputs/apk/release/app-release.apk
 
 # One-time setup for the app
 # On Android 12 the next line prints an error: ignore it
@@ -47,6 +53,10 @@ adb shell cmd appops set com.google.android.youtube TAKE_AUDIO_FOCUS ignore
 adb shell settings put system multi_audio_focus_enabled 1
 adb shell svc power reboot
 ```
+
+Then turn on the volume buttons, on the phone: **Settings > Accessibility > App volume**. If Android
+says the setting is restricted, first choose **Allow restricted settings** in the menu of the app's
+info page. The service receives key presses only: it can't read the screen.
 
 After the reboot, pull down the notification shade and start something playing. That's the whole
 setup. The next section explains each line, and the app shows what took effect: open it once and
@@ -64,16 +74,12 @@ settings, so the two clash: with both on, apps can go silent, over Bluetooth and
 well as on the phone. Leave out the `multi_audio_focus_enabled` line too; it does nothing on a
 Motorola ([why](#things-to-know)).
 
-**Windows:** in PowerShell, type `curl.exe` instead of `curl`. Or download
-[`MultiAppAudio.apk`](https://github.com/channelramble/multiAPPaudio/releases/latest/download/MultiAppAudio.apk)
-in a browser and run the rest from the same folder.
-
 **Prefer a script?** [`adb/multiappaudio.sh`](adb/multiappaudio.sh) runs the same setup on macOS,
 Linux, or Git Bash on Windows: `setup-app`, then `passthrough com.google.android.youtube`, then
 `enable --reboot`. It reads back what it set, knows about Motorola phones, and asks which phone
 to use when more than one is connected.
 
-**Updating:** install the new APK the same way (`adb install -r MultiAppAudio.apk`), or open it on
+**Updating:** install the new APK the same way (`adb install -r`), or open it on
 the phone. The setup commands don't need to be run again.
 
 ### What the setup commands do
@@ -103,14 +109,23 @@ Android stores each of these and re-applies it at every boot.
 
 ## Using the app
 
+**Volume buttons.** They change the phone's volume as always and show the side panel:
+
+* The **grid** button brings out a bar for each playing app. Tap an app's icon to mute it.
+* The button below it brings out calls, ringtone, notifications and alarms. Hold it for Android's
+  own sound pop-up. It shows a moving wave while something plays.
+* The **bell** opens Android's own panel, because an app that sets silent itself also turns on Do Not
+  Disturb. Ringtone and notifications are greyed out on silent for the same reason.
+* On the lock screen, in calls, while an alarm sounds and while a camera is open, the buttons are
+  left to Android.
+
 **App volume.** Pull down the notification shade:
 
 * The collapsed **App volume** notification shows each playing app and its level, like
   `YouTube 40% · Spotify 100%`.
 * Expand it for **-** and **+** on each app.
-* Tap it for sliders, with **-** and **+** beside each for fine steps; hold one for 2 seconds and it
-  keeps going by 1% every half second. Tap an app's speaker icon to mute it, and again to bring it
-  back to where it was. Tap its percentage to reset it to 100%.
+* Tap it for sliders. Tap the app's icon in its slider to mute it, and again to bring it back to
+  where it was.
 * The Quick Settings tile opens the same sliders.
 
 Only apps playing right now are listed. An app drops off a few seconds after it stops, and its
@@ -261,10 +276,28 @@ helper** channel. It still says when the phone's media volume is 0.
   notification access in Settings. Sideloaded apps may first need **Allow restricted settings**
   on the app's info page.
 
-0.6.0 was tested on a Motorola razr fold 2026 (Android 16): per-app volume, pass-through and the
+## Which phones
+
+| | |
+|---|---|
+| **Tested** | Pixel 10 Pro XL, Android 17: this version, in daily use |
+| **Should work, not tested** | Other Pixels on Android 12 or newer. The app uses nothing specific to one model, and the side panel shrinks to fit small screens and landscape |
+| **Mostly** | Motorola phones: everything except Android's setting for playing several apps at once ([why](#things-to-know)) |
+| **Unknown** | Samsung and other makers. The side panel works like a Pixel's, so it will look out of place |
+
+What changes with the Android version:
+
+* **Look:** the side panel copies Android 17's. On older versions it looks newer than the rest of
+  the phone.
+* **Before Android 14**, notifications share the ringtone's volume, so they have no bar of their own.
+* **Before Android 13**, apps can't see where media plays, so there is no Bluetooth icon, and app
+  icons in the sliders keep their own colours.
+* **Foldables and tablets:** the panel is always on the right.
+
+The original, 0.6.0, was tested on a Motorola razr fold 2026 (Android 16): per-app volume, pass-through and the
 car helper, in one car over wired Android Auto. Per-app volume was also tested on a Pixel 10 Pro
 Fold (Android 17), and earlier versions on the Android 14 and 17 emulators. If something doesn't behave, send
-**Diagnostics > Copy report** in an [issue](https://github.com/channelramble/multiAPPaudio/issues).
+**Diagnostics > Copy report** in an [issue](https://github.com/TomEdwardBell/app-volume/issues).
 
 **Issues are public, so read a report before you post it.** It shows which apps played and when,
 call and car connection times, and your audio devices by type; a full report also has Android's
@@ -291,11 +324,12 @@ run those before uninstalling.
 Releases are signed with the project's release key. Its certificate SHA-256 is:
 
 ```
-3bf35b33f7ec1bb42634e2dfa4fb144447701f2a5f57801f218b780324a86ee0
+d367dfed673f8b707a6cef4b7e6b54a0a19607d16750f5081e09eb772a165617
 ```
 
 The same value is in [`.github/signing-cert.sha256`](.github/signing-cert.sha256), and the release
-workflow refuses to publish an APK signed with any other key. To check a download, run
+workflow refuses to publish an APK signed with any other key. It is not the original's key, so the two
+can't be installed over each other. To check a download, run
 `apksigner verify --print-certs MultiAppAudio.apk`, or use an app such as AppVerifier.
 
 ## How it works
@@ -338,6 +372,8 @@ setup commands again afterwards.
 * `core/AppOpModes.kt` reads back whether the pass-through and mute commands took effect.
 * `core/MultiVolume.kt` spots Motorola's Multi-volume at work from the audio server's log.
 * `core/ActiveApps.kt` works out which apps are playing right now.
+* `VolumeKeyService.kt` gets the volume buttons, and `VolumeSidePanel.kt` is the panel they open,
+  with `ui/VerticalSlider.kt` for its bars.
 * `MixerNotification.kt`, `MixerActivity.kt` and `MixerTileService.kt` are the App volume
   notification, slider panel and Quick Settings tile.
 * `core/CarWatcher.kt`, `core/SessionWatcher.kt` and `core/AutoSwitchGuard.kt` are the Android
@@ -348,3 +384,8 @@ setup commands again afterwards.
   addresses and device names out of them. `SavedReports.kt` and `ReportsProvider.kt` list, open
   and share the automatic ones.
 * `AudioControlService.kt` is the foreground service that hosts all of the above.
+
+## Licence
+
+None yet, so nobody but its authors may reuse this code. [NOTICE.md](NOTICE.md) says who owns what
+and what has to happen before that changes.
