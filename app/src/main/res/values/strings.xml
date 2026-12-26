@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Multi-App Audio</string>
     <string name="mixer_title">App volume</string>
+    <string name="volume_keys">App volume</string>
+    <string name="volume_keys_description">Opens App volume from the volume buttons.</string>
 </resources>

@@ -26,4 +26,10 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
+
+    <!-- The pieces of the volume buttons' side panel come in from the side of the screen. -->
+    <style name="Animation.Side" parent="">
+        <item name="android:windowEnterAnimation">@anim/side_in</item>
+        <item name="android:windowExitAnimation">@anim/side_out</item>
+    </style>
 </resources>

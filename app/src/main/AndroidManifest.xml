@@ -93,6 +93,20 @@
                 android:value="Keeps per-app volume effects attached to other apps' audio sessions, shows the per-app volume controls, and runs the Android Auto and call helpers." />
         </service>
 
+        <!-- Volume buttons open the App volume panel; off until turned on in Accessibility. -->
+        <service
+            android:name=".VolumeKeyService"
+            android:exported="true"
+            android:label="@string/volume_keys"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/volume_keys" />
+        </service>
+
         <!-- Only used so the user can grant notification access (media session control). -->
         <service
             android:name=".MediaListener"
