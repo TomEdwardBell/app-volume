@@ -1,8 +1,8 @@
 # Multi-App Audio
 
 > A fork of [channelramble/multiAPPaudio](https://github.com/channelramble/multiAPPaudio)
-> 0.6.2, which does the hard part: the per-app volume itself. This version adds a side panel for the
-> volume buttons and restyles the slider panel. The original has no licence, so there
+> 0.6.2, which does the hard part: the per-app volume itself. This version adds app volumes to
+> Android's own volume slider and restyles the slider panel. The original has no licence, so there
 > are **no APK downloads here for now**: see [NOTICE.md](NOTICE.md).
 
 **An Android app that sets each app's volume, from 0 to 100%, right from the volume buttons.**
@@ -12,8 +12,8 @@ unlocks it, and from then on everything happens in the app.
 
 ## Features
 
-* **On the volume buttons.** They open a panel that looks like Android's own, with a bar for each
-  app that's playing one tap away, and bars for calls, ringtone, notifications and alarms.
+* **On the volume buttons.** Android's own slider opens as always, with a button under it that brings
+  out a bar for each app that's playing.
 * **Per-app volume.** Turn YouTube down to 40% while Spotify stays at 100%. Pull down the
   notification shade and the **App volume** notification lists what's playing right now:
   * expand it for **- / +** buttons (1% per tap, or 2, 5, 10, 20 or 25%),
@@ -54,9 +54,11 @@ adb shell settings put system multi_audio_focus_enabled 1
 adb shell svc power reboot
 ```
 
-Then turn on the volume buttons, on the phone: **Settings > Accessibility > App volume**. If Android
+Then add it to the volume slider, on the phone: **Settings > Accessibility > App volume**. If Android
 says the setting is restricted, first choose **Allow restricted settings** in the menu of the app's
-info page. The service receives key presses only: it can't read the screen.
+info page. Android will say the service can view the screen, as
+it has no smaller permission for finding its slider. The app uses it for the list of open windows, where
+they are, and when the slider opens and closes, not for what is in other windows.
 
 After the reboot, pull down the notification shade and start something playing. That's the whole
 setup. The next section explains each line, and the app shows what took effect: open it once and
@@ -109,15 +111,12 @@ Android stores each of these and re-applies it at every boot.
 
 ## Using the app
 
-**Volume buttons.** They change the phone's volume as always and show the side panel:
+**Volume buttons.** They work as always and open Android's own slider. With it comes one more button:
 
-* The **grid** button brings out a bar for each playing app. Tap an app's icon to mute it.
-* The button below it brings out calls, ringtone, notifications and alarms. Hold it for Android's
-  own sound pop-up. It shows a moving wave while something plays.
-* The **bell** opens Android's own panel, because an app that sets silent itself also turns on Do Not
-  Disturb. Ringtone and notifications are greyed out on silent for the same reason.
-* On the lock screen, in calls, while an alarm sounds and while a camera is open, the buttons are
-  left to Android.
+* The **grid** button under the slider brings out a bar for each playing app. Tap an app's icon to
+  mute it. It is greyed out while nothing plays.
+* The slider stays open while you use the bars, and they close with it.
+* On the lock screen there is only Android's slider.
 
 **App volume.** Pull down the notification shade:
 
@@ -281,18 +280,17 @@ helper** channel. It still says when the phone's media volume is 0.
 | | |
 |---|---|
 | **Tested** | Pixel 10 Pro XL, Android 17: this version, in daily use |
-| **Should work, not tested** | Other Pixels on Android 12 or newer. The app uses nothing specific to one model, and the side panel shrinks to fit small screens and landscape |
+| **Tested on emulators** | Android 15 and 17, with small, large, folding and tablet screens; on 17 also landscape, light and dark, and five wallpaper colours |
+| **Should work, not tested** | Other Pixels on Android 12 or newer |
 | **Mostly** | Motorola phones: everything except Android's setting for playing several apps at once ([why](#things-to-know)) |
-| **Unknown** | Samsung and other makers. The side panel works like a Pixel's, so it will look out of place |
+| **Unknown** | Samsung and other makers. The app bars look like a Pixel's, and may not find another maker's volume slider |
 
 What changes with the Android version:
 
-* **Look:** the side panel copies Android 17's. On older versions it looks newer than the rest of
-  the phone.
-* **Before Android 14**, notifications share the ringtone's volume, so they have no bar of their own.
-* **Before Android 13**, apps can't see where media plays, so there is no Bluetooth icon, and app
-  icons in the sliders keep their own colours.
-* **Foldables and tablets:** the panel is always on the right.
+* **Look:** the app bars have the colours and movement of the phone's own slider, but the shape of
+  Android 17's.
+* **Before Android 13**, app icons in the sliders keep their own colours.
+* **Foldables and tablets:** the app bars go wherever Android's slider is.
 
 The original, 0.6.0, was tested on a Motorola razr fold 2026 (Android 16): per-app volume, pass-through and the
 car helper, in one car over wired Android Auto. Per-app volume was also tested on a Pixel 10 Pro
@@ -372,7 +370,7 @@ setup commands again afterwards.
 * `core/AppOpModes.kt` reads back whether the pass-through and mute commands took effect.
 * `core/MultiVolume.kt` spots Motorola's Multi-volume at work from the audio server's log.
 * `core/ActiveApps.kt` works out which apps are playing right now.
-* `VolumeKeyService.kt` gets the volume buttons, and `VolumeSidePanel.kt` is the panel they open,
+* `VolumeKeyService.kt` finds Android's volume slider, and `AppVolumeBars.kt` is what it adds beside it,
   with `ui/VerticalSlider.kt` for its bars.
 * `MixerNotification.kt`, `MixerActivity.kt` and `MixerTileService.kt` are the App volume
   notification, slider panel and Quick Settings tile.

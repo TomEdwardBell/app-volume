@@ -5,15 +5,14 @@ other phones running stock Android 12 or newer. No root: a one-time setup over A
 <!-- Test builds only: release-notes.sh leaves this part out of a full release, down to its end mark. -->
 ### What to try in this test build
 
-- **Volume buttons**: the side panel in portrait and landscape, with two or more apps playing.
-- **Hold the bottom button** for Android's own sound pop-up.
+- **Volume buttons**: the app bars beside Android's slider, in portrait and landscape, with two or
+  more apps playing.
 <!-- End of the test-build part. -->
 
 ### New in 0.7.0
 
-- **Volume buttons.** They open a side panel that looks like Android's own, with a bar for each
-  playing app and bars for calls, ringtone, notifications and alarms. Turn it on in Settings >
-  Accessibility > App volume.
+- **Volume buttons.** Android's own slider has a button under it that brings out a bar for each
+  playing app. Turn it on in Settings > Accessibility > App volume.
 - **A calmer slider panel**, sized and coloured like Android's sound pop-up. It opens from the bottom
   unless you choose the top. Its - / + buttons are gone; the notification still has them.
 

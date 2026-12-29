@@ -11,14 +11,10 @@ The app itself includes no libraries. JUnit is used by the tests only.
 
 ## Icons
 
-From Android's SystemUI (`frameworks/base/packages/SystemUI/res/drawable`), renamed, with size and
-colour attributes changed: `ic_alarm`, `ic_alarm_off`, `ic_note`, `ic_note_off`, `ic_note_bt`,
-`ic_note_bt_off`, `ic_phone_ring`, `ic_phone_ring_off`, `ic_ring`, `ic_ring_off`.
-
 From Google's [Material Icons](https://github.com/google/material-design-icons), converted to Android
-vector drawables: `ic_apps`, `ic_call`, `ic_tune`, `ic_vibrate`.
+vector drawable: `ic_apps`.
 
-The side panel's sizes and moving wave are measured from Android's own and drawn by this app's code.
+The app bars' sizes are measured from Android's own slider and drawn by this app's code.
 
 ## What this fork may do
 
