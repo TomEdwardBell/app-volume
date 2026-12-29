@@ -3,7 +3,9 @@ package io.github.channelramble.multiappaudio
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Outline
 import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
 import android.os.Handler
 import android.os.Looper
@@ -212,6 +214,21 @@ class AppVolumeBars(private val context: Context) {
 
     // ------------------------------------------------------------------------------ windows
 
+    /**
+     * Android rounds the blur behind a window to its background's outline, but asks before the first drawing has
+     * given the background a size. Without one the answer would be no radius, and the blur would keep square corners.
+     */
+    private class Glass(color: Int, private val radius: Float) : GradientDrawable() {
+        init {
+            setColor(color)
+            cornerRadius = radius
+        }
+
+        override fun getOutline(outline: Outline) {
+            if (bounds.isEmpty) outline.setRoundRect(0, 0, 1, 1, radius) else super.getOutline(outline)
+        }
+    }
+
     /** One rounded piece of glass, as wide as Android's slider. */
     private inner class Pill(content: View, radius: Int) : Dialog(context, R.style.Theme_MultiAppAudio_Mixer) {
 
@@ -223,7 +240,7 @@ class AppVolumeBars(private val context: Context) {
                 addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                     WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN)
                 val blur = windows.isCrossWindowBlurEnabled
-                setBackgroundDrawable(Expressive.shape(palette.glass(blur), dp(radius).toFloat()))
+                setBackgroundDrawable(Glass(palette.glass(blur), dp(radius).toFloat()))
                 if (blur) Expressive.Blur.background(this, dp(34))
                 setGravity(Gravity.TOP or Gravity.LEFT)
                 attributes = attributes.apply {
