@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How Android's volume slider moved before it was made of glass (logarithmic, 300 ms), without the first
+     40 ms, as this is told of it a moment later. -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:pathData="M 0,0 L 0.067,0.294 L 0.133,0.502 L 0.200,0.650 L 0.267,0.754 L 0.333,0.827 L 0.400,0.880 L 0.467,0.916 L 0.533,0.943 L 0.600,0.961 L 0.667,0.974 L 0.733,0.983 L 0.800,0.990 L 0.867,0.994 L 0.933,0.998 L 1,1" />

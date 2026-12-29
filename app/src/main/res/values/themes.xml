@@ -27,9 +27,21 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
-    <!-- The pieces of the volume buttons' side panel come in from the side of the screen. -->
+    <!-- What's added to Android's volume slider comes in from the side of the screen. -->
     <style name="Animation.Side" parent="">
         <item name="android:windowEnterAnimation">@anim/side_in</item>
         <item name="android:windowExitAnimation">@anim/side_out</item>
+    </style>
+    <style name="Animation.Side.Left" parent="">
+        <item name="android:windowEnterAnimation">@anim/side_in_left</item>
+        <item name="android:windowExitAnimation">@anim/side_out_left</item>
+    </style>
+    <style name="Animation.Side.Old" parent="">
+        <item name="android:windowEnterAnimation">@anim/side_in_old</item>
+        <item name="android:windowExitAnimation">@anim/side_out_old</item>
+    </style>
+    <style name="Animation.Side.Old.Left" parent="">
+        <item name="android:windowEnterAnimation">@anim/side_in_old_left</item>
+        <item name="android:windowExitAnimation">@anim/side_out_old_left</item>
     </style>
 </resources>

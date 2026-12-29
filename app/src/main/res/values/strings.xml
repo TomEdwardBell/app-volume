@@ -3,5 +3,5 @@
     <string name="app_name">Multi-App Audio</string>
     <string name="mixer_title">App volume</string>
     <string name="volume_keys">App volume</string>
-    <string name="volume_keys_description">Opens App volume from the volume buttons.</string>
+    <string name="volume_keys_description">Adds a volume for each app beside Android\'s volume slider. It sees which windows are open, to find the slider, and doesn\'t read what\'s in them.</string>
 </resources>

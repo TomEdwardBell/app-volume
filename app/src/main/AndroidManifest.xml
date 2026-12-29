@@ -93,7 +93,7 @@
                 android:value="Keeps per-app volume effects attached to other apps' audio sessions, shows the per-app volume controls, and runs the Android Auto and call helpers." />
         </service>
 
-        <!-- Volume buttons open the App volume panel; off until turned on in Accessibility. -->
+        <!-- App volume beside Android's volume slider; off until turned on in Accessibility. -->
         <service
             android:name=".VolumeKeyService"
             android:exported="true"

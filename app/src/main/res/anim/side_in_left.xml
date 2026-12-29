@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's volume slider moves 176dp: 293% of a window 60dp wide. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:shareInterpolator="false">
+    <translate android:duration="250" android:fromXDelta="-175%" android:interpolator="@interpolator/slider_spring_in" android:toXDelta="0" />
+    <alpha android:duration="40" android:fromAlpha="0" android:toAlpha="1" />
+</set>

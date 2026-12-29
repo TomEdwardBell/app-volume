@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How Android's volume slider moves: a spring of stiffness 700 and damping ratio 0.9, for 300 ms.
+     This is told of it a moment later, so it leaves out the first 50 ms to move along with it. -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:pathData="M 0,0 L 0.067,0.262 L 0.133,0.478 L 0.200,0.645 L 0.267,0.767 L 0.333,0.853 L 0.400,0.912 L 0.467,0.950 L 0.533,0.973 L 0.600,0.988 L 0.667,0.996 L 0.733,1.000 L 0.800,1.002 L 0.867,1.003 L 0.933,1.002 L 1,1" />

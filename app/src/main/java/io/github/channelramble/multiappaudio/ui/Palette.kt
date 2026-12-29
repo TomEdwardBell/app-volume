@@ -1,9 +1,11 @@
 package io.github.channelramble.multiappaudio.ui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
+import kotlin.math.roundToInt
 
 /**
  * Material 3 colour roles from the phone's own dynamic palette (Material You), so the app matches
@@ -11,7 +13,7 @@ import android.os.Build
  * taken from the tonal palettes the roles are built from (system_accent1_600 is tone 40, _200 is
  * tone 80, and so on), with the surface containers blended between neighbouring tones.
  */
-class Palette(context: Context) {
+class Palette(private val context: Context) {
     val dark: Boolean =
         context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
@@ -120,7 +122,41 @@ class Palette(context: Context) {
         }
     }
 
+    /** Android's volume slider had another look before it was made of the notification shade's glass. */
+    val sliderIsGlass: Boolean get() = systemColor("shade_panel_fg") != null
+
+    /** The colour of the bar in Android's volume slider. */
+    val slider: Int
+        get() = if (sliderIsGlass) primary
+        else context.getColor(if (dark) android.R.color.system_accent1_100 else android.R.color.system_accent1_600)
+
+    /** What Android's volume slider is made of: tinted glass, or a plain colour without [blur] or before Android had it. */
+    fun glass(blur: Boolean): Int {
+        val above = systemColor("shade_panel_fg")
+        val below = systemColor("shade_panel_bg")
+        return when {
+            above == null || below == null -> if (dark) context.getColor(android.R.color.system_neutral1_800) else surface
+            // The notification shade's glass, and its tint again at half strength.
+            blur -> over(alpha(above, 0.5f), over(above, below))
+            else -> context.getColor(if (dark) android.R.color.system_accent2_800 else android.R.color.system_accent2_200)
+        }
+    }
+
+    @SuppressLint("DiscouragedApi") // Android's own, but not public: there is no constant for it
+    private fun systemColor(name: String): Int? =
+        context.resources.getIdentifier(name, "color", "android").takeIf { it != 0 }?.let(context::getColor)
+
     companion object {
+        /** [above] on top of [below], both see-through. */
+        fun over(above: Int, below: Int): Int {
+            val a = Color.alpha(above) / 255f
+            val b = Color.alpha(below) / 255f * (1 - a)
+            if (a + b == 0f) return 0
+            fun mix(x: Int, y: Int) = ((x * a + y * b) / (a + b)).roundToInt()
+            return Color.argb(((a + b) * 255).roundToInt(), mix(Color.red(above), Color.red(below)),
+                mix(Color.green(above), Color.green(below)), mix(Color.blue(above), Color.blue(below)))
+        }
+
         /** [a] blended towards [b] by [t] (0..1), alpha included. */
         fun mix(a: Int, b: Int, t: Float): Int = Color.argb(
             (Color.alpha(a) + (Color.alpha(b) - Color.alpha(a)) * t).toInt(),
